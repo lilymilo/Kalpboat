@@ -8,7 +8,8 @@ const PROMPT_DOC: &str = include_str!("../../docs/ai-prompt.md");
 fn block(marker: &str) -> &'static str {
     // penanda harus berada di baris sendiri tepat sebelum ```text (penjelasan di atasnya diabaikan)
     PROMPT_DOC
-        .split_once(&format!("{marker}\n```text"))
+        .split_once(&format!("{marker}\r\n```text"))
+        .or_else(|| PROMPT_DOC.split_once(&format!("{marker}\n```text")))
         .and_then(|(_, rest)| rest.split_once("\n```"))
         .map(|(body, _)| body.trim())
         .expect("penanda prompt tidak ditemukan di docs/ai-prompt.md")
