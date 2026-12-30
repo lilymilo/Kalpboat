@@ -10,8 +10,8 @@ Tulis ulang status di sini tiap tahap. Kalau pindah akun: upload file ini + `pan
 
 ## Status
 - [x] Prompt #0: clone + branch (repo awal cuma README.md)
-- [ ] Prompt #1: schema.sql, seed.sql
-- [ ] Prompt #2: scene-schema.json, api-contract.md, samples
-- [ ] Prompt #3: ai-prompt.md, ai-test-cases.md
+- [x] Prompt #1: schema.sql, seed.sql (diuji di Postgres 16 lokal dengan stub auth/storage)
+- [x] Prompt #2: scene-schema.json, api-contract.md, samples (valid terhadap skema)
+- [x] Prompt #3: ai-prompt.md, ai-test-cases.md (belum dites ke Gemini asli)
 - [ ] Prompt #4: backend Rust
 - [ ] Prompt #5: .gitignore, .env.example, CSV, qa-checklist.md
