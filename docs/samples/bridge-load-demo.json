@@ -1,0 +1,284 @@
+{
+  "metadata": {
+    "title": "Lendutan Jembatan Bambu Rekayasa dengan Beban di Tengah",
+    "subject": "fisika",
+    "status_label": "Illustrative (AI-Assisted Draft)"
+  },
+  "components": [
+    {
+      "id": "lantai",
+      "component": "grid-floor",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "params": {
+        "size": 12,
+        "divisions": 12
+      }
+    },
+    {
+      "id": "tumpuan_kiri",
+      "component": "box",
+      "material": "concrete",
+      "position": [
+        -3,
+        0.95,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "params": {
+        "width": 0.3,
+        "height": 1.9,
+        "depth": 1
+      }
+    },
+    {
+      "id": "tumpuan_kanan",
+      "component": "box",
+      "material": "concrete",
+      "position": [
+        3,
+        0.95,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "params": {
+        "width": 0.3,
+        "height": 1.9,
+        "depth": 1
+      }
+    },
+    {
+      "id": "dek",
+      "component": "box",
+      "material": "engineered-bamboo",
+      "position": [
+        0,
+        2,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "params": {
+        "width": 6,
+        "height": 0.2,
+        "depth": 1,
+        "load_ton": 1,
+        "deflection_cm": 0.389,
+        "visual_exaggeration": 50
+      }
+    },
+    {
+      "id": "kurva",
+      "component": "trajectory-line",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "params": {
+        "points": [
+          [
+            -3.0,
+            2.0,
+            0
+          ],
+          [
+            -2.7,
+            1.99942,
+            0
+          ],
+          [
+            -2.4,
+            1.99885,
+            0
+          ],
+          [
+            -2.1,
+            1.9983,
+            0
+          ],
+          [
+            -1.8,
+            1.99779,
+            0
+          ],
+          [
+            -1.5,
+            1.99732,
+            0
+          ],
+          [
+            -1.2,
+            1.99692,
+            0
+          ],
+          [
+            -0.9,
+            1.99658,
+            0
+          ],
+          [
+            -0.6,
+            1.99632,
+            0
+          ],
+          [
+            -0.3,
+            1.99616,
+            0
+          ],
+          [
+            0.0,
+            1.99611,
+            0
+          ],
+          [
+            0.3,
+            1.99616,
+            0
+          ],
+          [
+            0.6,
+            1.99632,
+            0
+          ],
+          [
+            0.9,
+            1.99658,
+            0
+          ],
+          [
+            1.2,
+            1.99692,
+            0
+          ],
+          [
+            1.5,
+            1.99732,
+            0
+          ],
+          [
+            1.8,
+            1.99779,
+            0
+          ],
+          [
+            2.1,
+            1.9983,
+            0
+          ],
+          [
+            2.4,
+            1.99885,
+            0
+          ],
+          [
+            2.7,
+            1.99942,
+            0
+          ],
+          [
+            3.0,
+            2.0,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "beban",
+      "component": "vector-arrow",
+      "position": [
+        0,
+        3.1,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "params": {
+        "dx": 0,
+        "dy": -1,
+        "dz": 0,
+        "magnitude": 1
+      }
+    }
+  ],
+  "annotations": [
+    {
+      "id": "lendutan",
+      "text": "Lendutan tengah 0.39 cm (beban 1 ton)",
+      "position": [
+        0,
+        1.996,
+        0
+      ]
+    }
+  ],
+  "sliders": [
+    {
+      "id": "load_ton",
+      "label": "Beban di tengah",
+      "min": 0,
+      "max": 5,
+      "default": 1,
+      "unit": "ton"
+    }
+  ]
+}

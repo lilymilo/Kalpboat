@@ -1,0 +1,249 @@
+{
+  "metadata": {
+    "title": "Gerak Parabola Bola (v0 10 m/s, 45 derajat)",
+    "subject": "fisika",
+    "status_label": "Illustrative (AI-Assisted Draft)"
+  },
+  "components": [
+    {
+      "id": "lantai",
+      "component": "grid-floor",
+      "position": [
+        5,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "params": {
+        "size": 20,
+        "divisions": 20
+      }
+    },
+    {
+      "id": "lintasan",
+      "component": "trajectory-line",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "params": {
+        "points": [
+          [
+            0.0,
+            0,
+            0
+          ],
+          [
+            0.51,
+            0.485,
+            0
+          ],
+          [
+            1.02,
+            0.918,
+            0
+          ],
+          [
+            1.531,
+            1.301,
+            0
+          ],
+          [
+            2.041,
+            1.633,
+            0
+          ],
+          [
+            2.551,
+            1.913,
+            0
+          ],
+          [
+            3.061,
+            2.143,
+            0
+          ],
+          [
+            3.571,
+            2.321,
+            0
+          ],
+          [
+            4.082,
+            2.449,
+            0
+          ],
+          [
+            4.592,
+            2.526,
+            0
+          ],
+          [
+            5.102,
+            2.551,
+            0
+          ],
+          [
+            5.612,
+            2.526,
+            0
+          ],
+          [
+            6.122,
+            2.449,
+            0
+          ],
+          [
+            6.633,
+            2.321,
+            0
+          ],
+          [
+            7.143,
+            2.143,
+            0
+          ],
+          [
+            7.653,
+            1.913,
+            0
+          ],
+          [
+            8.163,
+            1.633,
+            0
+          ],
+          [
+            8.673,
+            1.301,
+            0
+          ],
+          [
+            9.184,
+            0.918,
+            0
+          ],
+          [
+            9.694,
+            0.485,
+            0
+          ],
+          [
+            10.204,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "bola",
+      "component": "sphere",
+      "material": "rubber",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "params": {
+        "radius": 0.2,
+        "v0_m_s": 10,
+        "angle_deg": 45,
+        "g_m_s2": 9.8
+      }
+    },
+    {
+      "id": "v0",
+      "component": "vector-arrow",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "params": {
+        "dx": 0.707,
+        "dy": 0.707,
+        "dz": 0,
+        "magnitude": 10
+      }
+    }
+  ],
+  "annotations": [
+    {
+      "id": "puncak",
+      "text": "Tinggi maksimum 2.55 m",
+      "position": [
+        5.102,
+        2.551,
+        0
+      ]
+    },
+    {
+      "id": "jatuh",
+      "text": "Jarak 10.20 m, waktu 1.44 s",
+      "position": [
+        10.204,
+        0,
+        0
+      ]
+    }
+  ],
+  "sliders": [
+    {
+      "id": "v0_m_s",
+      "label": "Kecepatan awal",
+      "min": 1,
+      "max": 30,
+      "default": 10,
+      "unit": "m/s"
+    },
+    {
+      "id": "angle_deg",
+      "label": "Sudut elevasi",
+      "min": 5,
+      "max": 85,
+      "default": 45,
+      "unit": "derajat"
+    }
+  ]
+}
