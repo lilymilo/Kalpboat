@@ -34,3 +34,18 @@ Tulis ulang status di sini tiap tahap. Kalau pindah akun: upload file ini + `pan
 - Label `Data-Bound & Verified` hanya boleh diberikan pemilik chronicle (belum ada verifikasi otomatis).
 - Chronicle `Restricted` tidak bisa di-fork orang lain.
 - Kuota 10/hari dihitung zona Asia/Jakarta, termasuk request yang jatuh ke fallback.
+
+## Cara push (di laptop, file bundle ada di Downloads)
+```
+cd C:\projeklomba\Kalpboat
+git fetch origin
+git checkout feat/backend-database
+git pull --ff-only "%USERPROFILE%\Downloads\kalpboat-backend.bundle" feat/backend-database
+git push origin feat/backend-database
+```
+Perintah di atas untuk Command Prompt. Di PowerShell ganti `%USERPROFILE%` dengan `$env:USERPROFILE`.
+Folder belum ada? `git clone https://github.com/lilymilo/Kalpboat.git C:\projeklomba\Kalpboat` dulu.
+
+## Untuk akun lain
+Upload file ini + `kalpboat-proyek.zip`, lalu tulis: "Baca CATATAN-LANJUTAN.md, lanjutkan."
+Semua Prompt #0-#5 sudah dikerjakan; sisa pekerjaan ada di "Belum dites" dan "Langkah Davin berikutnya".
