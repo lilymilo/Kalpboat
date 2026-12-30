@@ -13,5 +13,24 @@ Tulis ulang status di sini tiap tahap. Kalau pindah akun: upload file ini + `pan
 - [x] Prompt #1: schema.sql, seed.sql (diuji di Postgres 16 lokal dengan stub auth/storage)
 - [x] Prompt #2: scene-schema.json, api-contract.md, samples (valid terhadap skema)
 - [x] Prompt #3: ai-prompt.md, ai-test-cases.md (belum dites ke Gemini asli)
-- [ ] Prompt #4: backend Rust
-- [ ] Prompt #5: .gitignore, .env.example, CSV, qa-checklist.md
+- [x] Prompt #4: backend Rust di backend/ (6 unit test lulus, smoke test pakai server tiruan)
+- [x] Prompt #5: .gitignore, .env.example, CSV, qa-checklist.md
+
+## Belum dites
+- Supabase asli (SQL baru diuji di Postgres lokal dengan stub).
+- Gemini asli (nama model, kualitas hasil, 3 test case di `ai-test-cases.md`).
+- Perintah curl di `qa-checklist.md`.
+
+## Langkah Davin berikutnya
+1. Push commit (lihat instruksi chat: file `.bundle`).
+2. Jalankan `schema.sql` lalu `seed.sql` di Supabase SQL Editor.
+3. Isi `.env`, `cargo run` di `backend/`, kerjakan `docs/qa-checklist.md`.
+4. Konfirmasi ke tim: Rust + Gemini sudah benar?
+5. Kirim `docs/api-contract.md`, `scene-schema.json`, `samples/` ke Revand dan Ahza.
+6. PR ke `main` dibuat manual setelah review Revand.
+
+## Keputusan desain yang perlu diketahui tim
+- anchors/uploads/kuota hanya ditulis backend; frontend tidak bisa insert langsung.
+- Label `Data-Bound & Verified` hanya boleh diberikan pemilik chronicle (belum ada verifikasi otomatis).
+- Chronicle `Restricted` tidak bisa di-fork orang lain.
+- Kuota 10/hari dihitung zona Asia/Jakarta, termasuk request yang jatuh ke fallback.
