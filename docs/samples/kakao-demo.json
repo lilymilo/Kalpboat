@@ -1,0 +1,260 @@
+{
+  "metadata": {
+    "title": "Alur Fermentasi Kulit Kakao (Paenibacillus polymyxa TBT 3.2)",
+    "subject": "kimia",
+    "status_label": "Human-Reviewed",
+    "view_mode": "flowchart",
+    "disclaimer_text": "rekonstruksi ilustratif; bukan data mentah penulis; tidak diendorse penulis",
+    "license_note": "CC BY-NC-SA 4.0: hanya untuk rujukan fakta/angka non-komersial dengan atribusi."
+  },
+  "components": [
+    {
+      "id": "kulit_kakao",
+      "component": "box",
+      "position": [
+        -4,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1.2,
+        0.7,
+        0.5
+      ],
+      "is_verified": true,
+      "params": {
+        "stage": "kulit kakao",
+        "step": 1
+      }
+    },
+    {
+      "id": "panah_1_2",
+      "component": "vector-arrow",
+      "position": [
+        -3.2,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "params": {
+        "dx": 1,
+        "dy": 0,
+        "dz": 0,
+        "magnitude": 0.4
+      }
+    },
+    {
+      "id": "pengeringan",
+      "component": "box",
+      "position": [
+        -2,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1.2,
+        0.7,
+        0.5
+      ],
+      "is_verified": true,
+      "params": {
+        "stage": "pengeringan",
+        "step": 2
+      }
+    },
+    {
+      "id": "panah_2_3",
+      "component": "vector-arrow",
+      "position": [
+        -1.2,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "params": {
+        "dx": 1,
+        "dy": 0,
+        "dz": 0,
+        "magnitude": 0.4
+      }
+    },
+    {
+      "id": "serbuk",
+      "component": "box",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1.2,
+        0.7,
+        0.5
+      ],
+      "is_verified": true,
+      "params": {
+        "stage": "serbuk kulit kakao",
+        "media_pct": 1,
+        "step": 3
+      }
+    },
+    {
+      "id": "panah_3_4",
+      "component": "vector-arrow",
+      "position": [
+        0.8,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "params": {
+        "dx": 1,
+        "dy": 0,
+        "dz": 0,
+        "magnitude": 0.4
+      }
+    },
+    {
+      "id": "media_isolat",
+      "component": "box",
+      "position": [
+        2,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1.2,
+        0.7,
+        0.5
+      ],
+      "is_verified": true,
+      "params": {
+        "stage": "media isolat",
+        "isolate": "Paenibacillus polymyxa TBT 3.2",
+        "cellulolytic_index": 1.574,
+        "media_pct": 1,
+        "step": 4
+      }
+    },
+    {
+      "id": "panah_4_5",
+      "component": "vector-arrow",
+      "position": [
+        2.8,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "params": {
+        "dx": 1,
+        "dy": 0,
+        "dz": 0,
+        "magnitude": 0.4
+      }
+    },
+    {
+      "id": "gula",
+      "component": "box",
+      "position": [
+        4,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1.2,
+        0.7,
+        0.5
+      ],
+      "is_verified": true,
+      "params": {
+        "stage": "gula",
+        "reducing_sugar_mg_ml": 4.965,
+        "reducing_sugar_hour": 30,
+        "peak_total_sugar_mg_ml": 9.789,
+        "peak_hour": 6,
+        "step": 5
+      }
+    }
+  ],
+  "annotations": [
+    {
+      "id": "fakta_isolat",
+      "text": "Paenibacillus polymyxa TBT 3.2: indeks selulolitik 1.574 (kulit kakao 1%), gula pereduksi 4.965 mg/mL (jam 30), total gula puncak 9.789 mg/mL (jam 6).",
+      "position": [
+        2,
+        1.1,
+        0
+      ]
+    },
+    {
+      "id": "sumber_a1",
+      "text": "Rujukan A1: Shofiana, Sunarti, & Meryandini (2023), Menara Perkebunan 91(2):161-168, DOI: 10.22302/iribb.jur.mp.v91i2.552 (CC BY-NC-SA 4.0, non-komersial).",
+      "position": [
+        0,
+        -1.2,
+        0
+      ]
+    }
+  ]
+}

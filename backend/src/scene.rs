@@ -5,8 +5,21 @@ use std::{collections::HashSet, sync::LazyLock};
 
 pub const SCHEMA: &str = include_str!("../../docs/scene-schema.json");
 pub const FALLBACK: &str = include_str!("../../docs/samples/parabola-demo.json");
-pub const DRAFT: &str = "Illustrative (AI-Assisted Draft)";
+pub const DRAFT: &str = "AI-Assisted Draft";
+pub const HUMAN_REVIEWED: &str = "Human-Reviewed";
 pub const VERIFIED: &str = "Data-Bound & Verified";
+const LEGACY_DRAFT: &str = "Illustrative (AI-Assisted Draft)";
+
+/// Normalisasi status_label ke 3 tingkat blueprint v1 (termasuk nilai legacy).
+pub fn normalize_status_label(label: &str) -> Option<(&'static str, bool)> {
+    match label {
+        DRAFT => Some((DRAFT, false)),
+        HUMAN_REVIEWED => Some((HUMAN_REVIEWED, false)),
+        VERIFIED => Some((VERIFIED, false)),
+        LEGACY_DRAFT => Some((DRAFT, true)),
+        _ => None,
+    }
+}
 
 static VALIDATOR: LazyLock<jsonschema::Validator> = LazyLock::new(|| {
     jsonschema::validator_for(&serde_json::from_str(SCHEMA).expect("skema bukan JSON"))
@@ -123,5 +136,42 @@ mod tests {
     fn prompt_terbaca() {
         assert!(crate::gemini::system_prompt().starts_with("You are"));
         assert!(crate::gemini::user_prompt(&[], &[], "DATAKU").contains("DATAKU"));
+    }
+
+    #[test]
+    fn blueprint_v1_samples_dan_label() {
+        assert_eq!(normalize_status_label(DRAFT), Some((DRAFT, false)));
+        assert_eq!(normalize_status_label(HUMAN_REVIEWED), Some((HUMAN_REVIEWED, false)));
+        assert_eq!(normalize_status_label(VERIFIED), Some((VERIFIED, false)));
+        assert_eq!(normalize_status_label(LEGACY_DRAFT), Some((DRAFT, true)));
+        assert_eq!(normalize_status_label("Sembarang"), None);
+
+        let bridge = include_str!("../../docs/samples/bridge-load-demo.json");
+        validate(
+            &parse(bridge).unwrap(),
+            &set(&["grid-floor", "box", "trajectory-line", "vector-arrow"]),
+            &set(&["concrete", "engineered-bamboo"]),
+        )
+        .unwrap();
+
+        let kakao = include_str!("../../docs/samples/kakao-demo.json");
+        validate(
+            &parse(kakao).unwrap(),
+            &set(&["box", "vector-arrow"]),
+            &set(&[]),
+        )
+        .unwrap();
+    }
+
+    #[test]
+    fn view_mode_dan_source_opsional_valid() {
+        let mut v = parse(FALLBACK).unwrap();
+        v["metadata"]["view_mode"] = json!("2d_chart");
+        v["components"][0]["source_id"] = json!("src-1");
+        v["components"][0]["is_verified"] = json!(true);
+        v["components"][0]["param_sources"] = json!({
+            "size": { "source_id": "src-1", "is_verified": true }
+        });
+        validate(&v, &comps(), &set(&["rubber"])).unwrap();
     }
 }

@@ -196,6 +196,33 @@ fn slugs(rows: &[Value]) -> HashSet<String> {
 pub struct Assemble {
     upload_id: Option<Uuid>,
     text: Option<String>,
+    chronicle_id: Option<Uuid>,
+}
+
+async fn log_ai_audit(
+    app: &App,
+    chronicle_id: Option<&str>,
+    anchor_id: Option<&str>,
+    user_id: Uuid,
+    action: &str,
+    diff_summary: Option<Value>,
+) {
+    // Non-blocking: kegagalan mencatat audit tidak boleh menggagalkan response endpoint utama
+    if let Err(e) = app
+        .insert(
+            "ai_audit_logs",
+            json!({
+                "chronicle_id": chronicle_id,
+                "anchor_id": anchor_id,
+                "user_id": user_id,
+                "action": action,
+                "diff_summary": diff_summary
+            }),
+        )
+        .await
+    {
+        eprintln!("peringatan: gagal mencatat ai_audit_logs ({action}): {e:?}");
+    }
 }
 
 pub async fn ai_assemble(
@@ -206,18 +233,29 @@ pub async fn ai_assemble(
     let user = app.user_id(&headers).await?;
     let req = body(b)?;
     // ambil data dulu, supaya request salah tidak memotong kuota
-    let data = match (req.upload_id, req.text) {
-        (Some(id), None) => app
-            .select(&format!(
-                "uploads?id=eq.{id}&user_id=eq.{user}&select=extracted_text"
-            ))
-            .await?
-            .first()
-            .and_then(|r| r["extracted_text"].as_str().map(String::from))
-            .ok_or_else(|| ApiError::not_found("Upload tidak ditemukan."))?,
-        (None, Some(t)) if !t.trim().is_empty() => truncate(&t, MAX_TEXT),
+    let (data, mut chronicle_id) = match (req.upload_id, req.text) {
+        (Some(id), None) => {
+            let rows = app
+                .select(&format!(
+                    "uploads?id=eq.{id}&user_id=eq.{user}&select=extracted_text,chronicle_id"
+                ))
+                .await?;
+            let row = rows
+                .first()
+                .ok_or_else(|| ApiError::not_found("Upload tidak ditemukan."))?;
+            let text = row["extracted_text"]
+                .as_str()
+                .map(String::from)
+                .ok_or_else(|| ApiError::not_found("Upload tidak ditemukan."))?;
+            let cid = row["chronicle_id"].as_str().map(String::from);
+            (text, cid)
+        }
+        (None, Some(t)) if !t.trim().is_empty() => (truncate(&t, MAX_TEXT), None),
         _ => return Err(ApiError::bad("Isi salah satu: upload_id atau text.")),
     };
+    if chronicle_id.is_none() {
+        chronicle_id = req.chronicle_id.map(|id| id.to_string());
+    }
     let (components, materials) = catalog(&app).await?;
 
     let log = app
@@ -252,12 +290,19 @@ pub async fn ai_assemble(
         Err(e) => Err(e),
     };
 
+    let mut audit_summary = None;
     let (status, response) = match result {
         Ok(v) if scene::is_error(&v) => (
             "rejected",
             json!({ "error": v["error"], "is_fallback": false }),
         ),
-        Ok(v) => ("success", json!({ "scene_json": v, "is_fallback": false })),
+        Ok(v) => {
+            audit_summary = Some(json!({
+                "prompt_tokens": tokens,
+                "view_mode": v["metadata"]["view_mode"].as_str().unwrap_or("3d")
+            }));
+            ("success", json!({ "scene_json": v, "is_fallback": false }))
+        }
         Err(e) => {
             eprintln!("AI gagal, pakai fallback: {e}");
             let sample = scene::parse(scene::FALLBACK).map_err(ApiError::upstream)?;
@@ -275,6 +320,17 @@ pub async fn ai_assemble(
             json!({ "status": status, "prompt_tokens": tokens }),
         )
         .await;
+    if status == "success" {
+        log_ai_audit(
+            &app,
+            chronicle_id.as_deref(),
+            None,
+            user,
+            "ai_generated",
+            audit_summary,
+        )
+        .await;
+    }
     Ok(Json(response))
 }
 
@@ -333,6 +389,8 @@ pub struct NewAnchor {
     message: String,
     scene_json: Value,
     status_label: String,
+    #[serde(default)]
+    is_human_edit: bool,
 }
 
 pub async fn create_anchor(
@@ -345,8 +403,10 @@ pub async fn create_anchor(
     if req.message.trim().is_empty() || req.message.chars().count() > 500 {
         return Err(ApiError::bad("message wajib diisi, maksimal 500 karakter."));
     }
-    if req.status_label != scene::DRAFT && req.status_label != scene::VERIFIED {
-        return Err(ApiError::bad("status_label tidak dikenal."));
+    let (normalized_label, is_legacy) = scene::normalize_status_label(&req.status_label)
+        .ok_or_else(|| ApiError::bad("status_label tidak dikenal."))?;
+    if is_legacy {
+        eprintln!("peringatan: normalisasi status_label lama ke '{normalized_label}'");
     }
     let branch = load_branch(&app, req.branch_id).await?;
     let me = user.to_string();
@@ -355,7 +415,7 @@ pub async fn create_anchor(
             "Anda tidak boleh menyimpan anchor di branch ini.",
         ));
     }
-    if req.status_label == scene::VERIFIED && me != branch.owner_id {
+    if normalized_label == scene::VERIFIED && me != branch.owner_id {
         return Err(ApiError::forbidden(
             "Hanya pemilik chronicle yang boleh memberi label Verified.",
         ));
@@ -365,7 +425,7 @@ pub async fn create_anchor(
         .get_mut("metadata")
         .and_then(Value::as_object_mut)
     {
-        meta.insert("status_label".into(), req.status_label.clone().into());
+        meta.insert("status_label".into(), normalized_label.into());
     }
     let (components, materials) = catalog(&app).await?;
     let invalid = |m: String| ApiError(StatusCode::BAD_REQUEST, "INVALID_SCENE", m);
@@ -379,10 +439,30 @@ pub async fn create_anchor(
         user,
         req.message.trim(),
         &req.scene_json,
-        &req.status_label,
+        normalized_label,
     )
     .await?;
-    Ok((StatusCode::CREATED, Json(json!({ "anchor": anchor }))))
+    if normalized_label == scene::HUMAN_REVIEWED || req.is_human_edit {
+        log_ai_audit(
+            &app,
+            Some(&branch.chronicle_id),
+            anchor["id"].as_str(),
+            user,
+            "human_edited",
+            Some(json!({
+                "status_label": normalized_label,
+                "message": req.message.trim()
+            })),
+        )
+        .await;
+    }
+    Ok((
+        StatusCode::CREATED,
+        Json(json!({
+            "anchor": anchor,
+            "disclaimer": "Anchor adalah sidik jari digital dan cap waktu versi, bukan bukti prioritas paten."
+        })),
+    ))
 }
 
 #[derive(Deserialize)]
@@ -443,7 +523,14 @@ pub async fn fork_branch(
             req.source_branch_id)).await?;
         let Some(a) = last.first() else { return Ok(Value::Null) };
         // status Verified tidak ikut pindah ke salinan milik orang lain
-        let label = if is_owner { a["status_label"].as_str().unwrap_or(scene::DRAFT) } else { scene::DRAFT };
+        let raw_label = a["status_label"].as_str().unwrap_or(scene::DRAFT);
+        let label = if is_owner {
+            scene::normalize_status_label(raw_label)
+                .map(|(l, _)| l)
+                .unwrap_or(scene::DRAFT)
+        } else {
+            scene::DRAFT
+        };
         let mut sj = a["scene_json"].clone();
         if let Some(meta) = sj.get_mut("metadata").and_then(Value::as_object_mut) {
             meta.insert("status_label".into(), label.into());

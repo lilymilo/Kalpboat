@@ -14,7 +14,10 @@
           "properties": {
             "title": { "type": "string", "minLength": 1, "maxLength": 120 },
             "subject": { "enum": ["fisika", "matematika", "kimia"] },
-            "status_label": { "enum": ["Illustrative (AI-Assisted Draft)", "Data-Bound & Verified"] }
+            "status_label": { "enum": ["AI-Assisted Draft", "Human-Reviewed", "Data-Bound & Verified"] },
+            "view_mode": { "enum": ["3d", "2d_chart", "flowchart"], "default": "3d" },
+            "disclaimer_text": { "type": ["string", "null"], "maxLength": 300 },
+            "license_note": { "type": ["string", "null"], "maxLength": 300 }
           }
         },
         "components": {
@@ -29,6 +32,20 @@
               "position": { "$ref": "#/$defs/vec3" },
               "rotation": { "$ref": "#/$defs/vec3" },
               "scale": { "$ref": "#/$defs/vec3" },
+              "source_id": { "type": ["string", "null"], "maxLength": 100, "description": "id tabel sources (opsional)" },
+              "is_verified": { "type": "boolean", "default": false },
+              "param_sources": {
+                "type": "object",
+                "description": "penanda sumber per key di params (opsional)",
+                "additionalProperties": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "source_id": { "type": ["string", "null"], "maxLength": 100 },
+                    "is_verified": { "type": "boolean", "default": false }
+                  }
+                }
+              },
               "params": {
                 "type": "object",
                 "additionalProperties": {

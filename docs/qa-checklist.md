@@ -30,7 +30,7 @@ BID=<id branch main>
 | P7 | Fork | `curl $API/fork-branch -H "$A" -H "$J" -d "{\"source_branch_id\":\"$BID\",\"chronicle_id\":\"$CID\",\"new_branch_name\":\"coba\"}"` | 201, anchor tersalin |
 
 ```bash
-curl $API/create-anchor -H "$A" -H "$J" -d "{\"branch_id\":\"$BID\",\"message\":\"v1\",\"status_label\":\"Illustrative (AI-Assisted Draft)\",\"scene_json\":$(cat docs/samples/parabola-demo.json)}"
+curl $API/create-anchor -H "$A" -H "$J" -d "{\"branch_id\":\"$BID\",\"message\":\"v1\",\"status_label\":\"AI-Assisted Draft\",\"scene_json\":$(cat docs/samples/parabola-demo.json)}"
 ```
 
 ## Skenario negatif
